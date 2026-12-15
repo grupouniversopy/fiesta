@@ -109,11 +109,15 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,
 .datos .lugar{font-size:5.6cqw;line-height:1.32}
 .datos .mapa{color:#fbdc97;text-decoration:underline;text-underline-offset:.2em}
 .datos a:focus-visible{outline:2px solid #f0c66b;outline-offset:3px;border-radius:6px}
+.ropa{border:1px solid rgba(240,198,107,.7);border-radius:3cqw;background:rgba(3,8,24,.55);padding:1.3cqw 4cqw 1.6cqw;text-align:center;color:#fff;font-size:3.2cqw;font-weight:500;line-height:1.35}
+.ropa strong{display:block;color:#fbdc97;font-size:4.2cqw;font-weight:700}
+@media not all and (max-width:699px) and (max-aspect-ratio:2/3){.contenido{top:63cqw;bottom:16cqw}.datos svg{display:none}}
 @media (max-width:699px) and (max-aspect-ratio:2/3){
+  .ropa{font-size:3.6cqw;padding:2cqw 4cqw 2.3cqw}.ropa strong{font-size:4.9cqw}
   .contenido .aviso .dia{font-size:11cqw}
   .contenido .aviso p{font-size:4.3cqw}
   .contenido .confirmar{width:78cqw;height:12cqw;font-size:4.6cqw}
-  .datos>*{font-size:3.7cqw}.datos strong{font-size:7.6cqw}.datos .lugar{font-size:6.2cqw}.datos svg{width:7.4cqw;height:7.4cqw}
+  .contenido{top:63cqw}.datos>*{font-size:3.7cqw}.datos strong{font-size:7.6cqw}.datos .lugar{font-size:6.2cqw}.datos svg{width:7.4cqw;height:7.4cqw}
 }
 @media (max-width:699px) and (max-aspect-ratio:2/3) and (min-aspect-ratio:57/100){.contenido{bottom:14cqw}.contenido .confirmar{height:10.5cqw}}
 </style>
@@ -134,6 +138,7 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,
     <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.8V12l3.4 2.2"/></svg><span>Desde las</span><strong>20:45</strong><span>horas</span></div>
     <a href="https://maps.app.goo.gl/DJKzoZsEBL8cc3JeA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5s7-6.6 7-12a7 7 0 1 0-14 0c0 5.400 7 12 7 12z"/><circle cx="12" cy="9.500" r="2.600"/></svg><span>Salón de Eventos</span><strong class="lugar">Mantra</strong><span class="mapa">Ver ubicación</span></a>
   </div>
+  <div class="ropa"><strong>Vestimenta: Black &amp; White</strong><span>Ellos de negro · Ellas de blanco · Sport elegante</span></div>
   </div>
 </main>
 
