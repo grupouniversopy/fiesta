@@ -164,6 +164,8 @@ velo.addEventListener("click", e => { if (e.target === velo) cerrar(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !velo.hidden) cerrar(); });
 
 /* ----- Registro de presencia ----- */
+/* Control en la planilla: cada cédula se acepta una sola vez. El formulario queda solo como respaldo si el control no responde. */
+const CONTROL_URL = "https://script.google.com/macros/s/AKfycbzzSesk-6zywIBAZK1pOdRGMSO1kNAE8f9o2L2C5wGTHSxdmpix5IvjBI_SnqjhdpUI/exec";
 const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd8wKg3p3rq-VIdBrbBbplgvTdHmEEy7AiAIltfcY3H9r9lJw/formResponse";
 /* Horario de registro (hora de Paraguay, UTC-3): del sábado 19/12 a las 18:00 al domingo 20/12 a las 06:00. Con ?prueba=1 funciona siempre. */
 const ABRE = Date.UTC(2026, 11, 19, 21), CIERRA = Date.UTC(2026, 11, 20, 9);
@@ -198,7 +200,6 @@ async function consultar() {
   boton.disabled = false; boton.textContent = "Buscar";
   if (fallo) { res.innerHTML = '<p class="error">No pudimos buscar tus datos. Probá abrir el enlace en otro navegador.</p>'; return; }
   input.blur();
-  if (guardados().includes(ci)) { listo(p && p[0], p && p[1], true); return; }
   if (p) {
     res.innerHTML = '<p class="nombre" style="font-size:24px">' + esc(p[0]) + '</p><p class="mesita">Mesa ' + esc(p[1]) + '</p>' +
       '<button class="btn" type="button" id="conf">Confirmar presencia</button><button class="otro" type="button" id="no">No soy yo</button>';
@@ -217,25 +218,40 @@ async function consultar() {
   document.getElementById("conf").scrollIntoView({ block: "nearest" });
 }
 
-async function enviar(ci, nombre, mesa) {
-  const b = document.getElementById("conf"); b.disabled = true; b.textContent = "Enviando…";
-  const datos = new URLSearchParams({ "entry.971661088": ci, "entry.741403619": nombre });
-  const corte = new AbortController(), t = setTimeout(() => corte.abort(), 15000);
-  try { await fetch(FORM_URL, { method: "POST", mode: "no-cors", body: datos, signal: corte.signal }); }
-  catch (_) {
-    b.disabled = false; b.textContent = "Intentar de nuevo";
-    if (!document.getElementById("sinred")) b.insertAdjacentHTML("beforebegin", '<p class="error" id="sinred" style="margin-top:14px">No se pudo registrar. Revisá tu conexión a internet.</p>');
-    return;
+async function pedir(url, datos, modo, espera) {
+  const corte = new AbortController(), t = setTimeout(() => corte.abort(), espera);
+  try {
+    const r = await fetch(url, { method: "POST", mode: modo, credentials: "omit", body: new URLSearchParams(datos), signal: corte.signal });
+    return modo === "cors" ? await r.json() : null;
   } finally { clearTimeout(t); }
-  recordar(ci); listo(nombre, mesa, false); celebrar();
 }
 
-function listo(nombre, mesa, repetido) {
-  tit.textContent = "¡Listo!";
+async function enviar(ci, nombre, mesa) {
+  const b = document.getElementById("conf"); b.disabled = true; b.textContent = "Confirmando…";
+  const espera = setTimeout(() => { b.textContent = "Un momento más…"; }, 6000);
+  try {
+    let r = null;
+    try { r = await pedir(CONTROL_URL, { ci, nombre }, "cors", 25000); } catch (_) {}
+    if (r && r.ok) {
+      recordar(ci); listo(nombre, mesa, r.ya, r.hora);
+      if (!r.ya) celebrar();
+      return;
+    }
+    await pedir(FORM_URL, { "entry.971661088": ci, "entry.741403619": nombre }, "no-cors", 15000);
+    recordar(ci); listo(nombre, mesa, false); celebrar();
+  } catch (_) {
+    b.disabled = false; b.textContent = "Intentar de nuevo";
+    if (!document.getElementById("sinred")) b.insertAdjacentHTML("beforebegin", '<p class="error" id="sinred" style="margin-top:14px">No se pudo registrar. Revisá tu conexión a internet.</p>');
+  } finally { clearTimeout(espera); }
+}
+
+function listo(nombre, mesa, repetido, hora) {
+  tit.textContent = repetido ? "Ya registrado" : "¡Listo!";
   form.hidden = true; lead.hidden = true; res.hidden = false;
   res.innerHTML = '<svg class="sello" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#f0c66b"/><path d="M20 37l11 11 21-23" fill="none" stroke="#0a1a44" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-    '<p class="ok">' + (repetido ? 'Tu presencia ya estaba registrada' : 'Presencia confirmada') + '</p>' + (nombre ? '<p class="nombre" style="font-size:24px;margin-top:6px">' + esc(nombre) + '</p>' : '') + (mesa ? '<p class="mesita">Mesa ' + esc(mesa) + '</p>' : '') +
-    '<p class="nombre" style="margin-top:14px;font-size:18px">Ya estás participando de los sorteos. ¡Mucha suerte!</p>' +
+    '<p class="ok">' + (repetido ? 'Esta cédula ya fue registrada' + (hora ? ' a las ' + esc(hora) : '') : 'Presencia confirmada') + '</p>' + (nombre ? '<p class="nombre" style="font-size:24px;margin-top:6px">' + esc(nombre) + '</p>' : '') + (mesa ? '<p class="mesita">Mesa ' + esc(mesa) + '</p>' : '') +
+    '<p class="nombre" style="margin-top:14px;font-size:18px">' + (repetido ? 'Se confirma una sola vez. Ya estás participando de los sorteos.' : 'Ya estás participando de los sorteos. ¡Mucha suerte!') + '</p>' +
+    (repetido ? '<p class="nota">¿No fuiste vos? Avisá a <b>Talento Humano</b>.</p>' : '') +
     '<button class="otro" type="button" id="otra">Registrar a otra persona</button>';
   document.getElementById("otra").onclick = reiniciar;
 }
