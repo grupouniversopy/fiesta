@@ -38,7 +38,7 @@ body{min-height:100vh;display:flex;justify-content:center;padding-block:env(safe
 @keyframes latido{0%,100%{box-shadow:0 0 0 2px rgba(255,240,200,.55) inset,0 8px 26px rgba(240,190,90,.35)}50%{box-shadow:0 0 0 2px rgba(255,240,200,.55) inset,0 0 38px rgba(240,190,90,.75)}}
 
 /* Ventana de confirmación */
-.velo{position:fixed;inset:0;background:rgba(2,6,18,.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.velo{position:fixed;inset:0;background:rgba(2,6,18,.9);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .modal{position:relative;width:min(100%,440px);background:radial-gradient(420px 260px at 50% 0%,#14295e,var(--card) 70%);border:1.5px solid var(--line);border-radius:22px;padding:30px 22px 24px;
   display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 70px rgba(0,0,0,.6);max-height:calc(100vh - 32px);overflow:auto}
 .cerrar{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:28px;line-height:1;cursor:pointer}
@@ -297,6 +297,7 @@ function celebrar() {
       }
     }
     function dibujar(t) {
+      if (!velo.hidden) { requestAnimationFrame(dibujar); return; }  // en pausa mientras se busca
       x.clearRect(0, 0, W, H);
       if (cons.length) {
         if (!quieto) { dx -= opts.vel * .5; dy += opts.vel * .17; }
