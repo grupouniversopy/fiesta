@@ -167,8 +167,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !velo.hidd
 /* Control en la planilla: cada cédula se acepta una sola vez. El formulario queda solo como respaldo si el control no responde. */
 const CONTROL_URL = "https://script.google.com/macros/s/AKfycbzzSesk-6zywIBAZK1pOdRGMSO1kNAE8f9o2L2C5wGTHSxdmpix5IvjBI_SnqjhdpUI/exec";
 const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd8wKg3p3rq-VIdBrbBbplgvTdHmEEy7AiAIltfcY3H9r9lJw/formResponse";
-/* Horario de registro (hora de Paraguay, UTC-3): del sábado 19/12 a las 18:00 al domingo 20/12 a las 06:00. Con ?prueba=1 funciona siempre. */
-const ABRE = Date.UTC(2026, 11, 19, 21), CIERRA = Date.UTC(2026, 11, 20, 9);
+/* Horario de registro (hora de Paraguay, UTC-3): del viernes 18/12 al domingo 20/12 a las 06:00. Con ?prueba=1 funciona siempre. */
+const ABRE = Date.UTC(2026, 11, 18, 3), CIERRA = Date.UTC(2026, 11, 20, 9);
 /* Ensayo: abierto hasta el miércoles 16/12 a las 23:59; después se cierra solo hasta el sábado. */
 const PRUEBA = new URLSearchParams(location.search).has("prueba") || Date.now() < Date.UTC(2026, 11, 17, 3);
 const form = document.getElementById("form"), lead = document.querySelector(".lead"), tit = document.getElementById("tit");
